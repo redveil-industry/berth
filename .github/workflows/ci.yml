@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    name: cli (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    container: python:${{ matrix.python }}-slim  # official image: pins the 3.8 floor without relying on runner toolcache
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Golden + behaviour tests (stdlib only)
+        run: python -I cli/test_berth.py -v
+
+  core:
+    name: core (swift test, macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: BerthCore tests
+        working-directory: Core
+        # The two skipped tests assert on whatever happens to be listening on the host; meaningless on a CI runner.
+        run: swift test --skip 'liveSocketsByAnySource|libprocSeesOwnListeners'

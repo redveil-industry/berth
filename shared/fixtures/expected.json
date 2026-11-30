@@ -1,0 +1,153 @@
+{
+  "_doc": "Golden cases for ARCHITECTURE.md §3. Both the Swift (BerthCoreTests) and Python (cli/test_berth.py) suites must pass every case. Entries are keyed by [port, proto].",
+
+  "reach": [
+    ["127.0.0.1", "local"], ["127.8.9.1", "local"], ["::1", "local"], ["[::1]", "local"], ["localhost", "local"],
+    ["10.0.0.135", "network"], ["172.16.4.1", "network"], ["172.31.255.255", "network"], ["192.168.1.10", "network"],
+    ["169.254.3.3", "network"], ["100.64.0.10", "network"], ["100.127.255.1", "network"],
+    ["fe80::1%lo0", "network"], ["fe80::a02d:e5ff:", "network"], ["fd00:ab:cd::", "network"], ["fd7a:115c:a1e0::", "network"],
+    ["172.32.0.1", "public"], ["100.128.0.1", "public"], ["8.8.8.8", "public"], ["2001:db8:e37e:2", "public"], ["::ffff:192.168.1.5", "network"], ["::ffff:8.8.8.8", "public"],
+    ["*", "all"], ["0.0.0.0", "all"], ["::", "all"], ["[::]", "all"], ["", "all"]
+  ],
+
+  "port_spec": [
+    ["3000-3002, 8080", [3000, 3001, 3002, 8080]],
+    ["  8080 8080 22", [22, 8080]],
+    ["80,443", [80, 443]],
+    ["", []],
+    ["0", "error"], ["70000", "error"], ["5-1", "error"], ["1-5000", "error"], ["abc", "error"], ["3000-", "error"]
+  ],
+
+  "risk": [
+    {"base": 4, "reach": "all",     "signature": null,      "score": 80, "level": "high"},
+    {"base": 4, "reach": "local",   "signature": null,      "score": 16, "level": "low"},
+    {"base": 2, "reach": "network", "signature": null,      "score": 28, "level": "low"},
+    {"base": 2, "reach": "all",     "signature": "unsigned","score": 55, "level": "medium"},
+    {"base": 1, "reach": "all",     "signature": "apple",   "score": 10, "level": "low"},
+    {"base": 0, "reach": "local",   "signature": "apple",   "score": 0,  "level": "info"},
+    {"base": 3, "reach": "public",  "signature": "adhoc",   "score": 75, "level": "high"},
+    {"base": 2, "reach": "local",   "signature": "adhoc",   "score": 8,  "level": "low"},
+    {"base": 3, "reach": "network", "signature": "team:ABCDE12345", "score": 42, "level": "medium"}
+  ],
+
+  "lookup": [
+    {"process": "ControlCenter",   "port": 5000,  "proto": "tcp", "name": "AirPlay Receiver"},
+    {"process": "postgres",        "port": 5432,  "proto": "tcp", "name": "PostgreSQL"},
+    {"process": "logioptionsplus_","port": 59869, "proto": "tcp", "name": "Logitech Options+"},
+    {"process": "rapportd",        "port": 49152, "proto": "tcp", "name": "Rapport (Continuity)"},
+    {"process": "node",            "port": 9229,  "proto": "tcp", "name": "Node.js inspector"},
+    {"process": "whatever",        "port": 59999, "proto": "tcp", "name": null},
+    {"process": "x",               "port": 5353,  "proto": "udp", "name": "mDNS / Bonjour"},
+    {"process": "x",               "port": 5353,  "proto": "tcp", "name": null},
+    {"process": "x",               "port": 53,    "proto": "udp", "name": "DNS"},
+    {"process": "lm studio",       "port": 41343, "proto": "tcp", "name": "LM Studio"},
+    {"process": "dockerd",         "port": 2375,  "proto": "tcp", "name": "Docker API (no TLS)"},
+    {"process": null,              "port": 22,    "proto": "tcp", "name": "SSH"},
+    {"process": "launchd",         "port": 22,    "proto": "tcp", "name": "SSH"},
+    {"process": "launchd",         "port": 60000, "proto": "tcp", "name": "launchd (socket activation)"}
+  ],
+
+  "status": [
+    {"platform": "macos", "pid": 1,    "uid": 0,    "path": "/sbin/launchd", "process": "launchd", "status": "system"},
+    {"platform": "macos", "pid": 710,  "uid": 501,  "path": "/usr/libexec/rapportd", "process": "rapportd", "status": "system"},
+    {"platform": "macos", "pid": 958,  "uid": 501,  "path": "/opt/homebrew/Cellar/postgresql@16/16.16/bin/postgres", "process": "postgres", "status": "occupied"},
+    {"platform": "macos", "pid": 762,  "uid": 501,  "path": null, "process": "sharingd", "status": "system"},
+    {"platform": "macos", "pid": 65,   "uid": 65,   "path": null, "process": "mystery", "status": "system"},
+    {"platform": "linux", "pid": null, "uid": 999,  "path": null, "process": null, "status": "system"},
+    {"platform": "linux", "pid": 4242, "uid": 1000, "path": "/usr/bin/node", "process": "node", "status": "occupied"},
+    {"platform": "linux", "pid": 800,  "uid": 1000, "path": "/usr/lib/systemd/systemd", "process": "systemd", "status": "system"}
+  ],
+
+  "verdict": [
+    {"port": 5432,  "proto": "tcp", "process": "postgres",      "reach": "local",   "signature": "adhoc", "score": 16, "level": "low",    "verdict": "ok"},
+    {"port": 22,    "proto": "tcp", "process": "sshd",          "reach": "all",     "signature": null,    "score": 40, "level": "medium", "verdict": "expected"},
+    {"port": 6379,  "proto": "tcp", "process": "redis-server",  "reach": "all",     "signature": null,    "score": 80, "level": "high",   "verdict": "close"},
+    {"port": 59999, "proto": "tcp", "process": "mystery",       "reach": "all",     "signature": null,    "score": 40, "level": "medium", "verdict": "review"},
+    {"port": 3000,  "proto": "tcp", "process": "node",          "reach": "network", "signature": null,    "score": 28, "level": "low",    "verdict": "ok"},
+    {"port": 3000,  "proto": "tcp", "process": "node",          "reach": "all",     "signature": "unsigned", "score": 55, "level": "medium", "verdict": "review"},
+    {"port": 5000,  "proto": "tcp", "process": "ControlCenter", "reach": "all",     "signature": "apple", "score": 10, "level": "low",    "verdict": "expected"},
+    {"port": 11434, "proto": "tcp", "process": "ollama",        "reach": "all",     "signature": "team:3MU9H2V9Y9", "score": 60, "level": "high", "verdict": "close"}
+  ],
+
+  "netstat": {
+    "tcp_file": "netstat_tcp.txt",
+    "udp_file": "netstat_udp.txt",
+    "listen_count": {"tcp": 24, "udp": 4},
+    "connection_count": {"tcp": 3, "udp": 1},
+    "listen": [
+      {"port": 5432,  "proto": "tcp", "reach": "local",   "pids": [958],   "process": "postgres"},
+      {"port": 5000,  "proto": "tcp", "reach": "all",     "pids": [708],   "process": "ControlCenter"},
+      {"port": 22,    "proto": "tcp", "reach": "all",     "pids": [1],     "process": "launchd"},
+      {"port": 50350, "proto": "tcp", "reach": "local",   "pids": [29181], "process": "Devin Helper (Pl"},
+      {"port": 50016, "proto": "tcp", "reach": "network", "pids": [394],   "process": "remoted"},
+      {"port": 3080,  "proto": "tcp", "reach": "network", "pids": [912],   "process": "io.tailscale.ipn"},
+      {"port": 443,   "proto": "tcp", "reach": "all",     "pids": [912],   "process": "io.tailscale.ipn"},
+      {"port": 49182, "proto": "tcp", "reach": "local",   "pids": [912],   "process": "io.tailscale.ipn"},
+      {"port": 59869, "proto": "tcp", "reach": "all",     "pids": [954],   "process": "logioptionsplus_"},
+      {"port": 5353,  "proto": "udp", "reach": "all",     "pids": [511, 23081], "process": "mDNSResponder"},
+      {"port": 41641, "proto": "udp", "reach": "all",     "pids": [912],   "process": "io.tailscale.ipn"},
+      {"port": 63575, "proto": "udp", "reach": "all",     "pids": [864],   "process": "WeatherWidget"}
+    ],
+    "absent_listen": [[50354, "tcp"], [51679, "tcp"], [0, "udp"], [60982, "udp"]],
+    "connections": [
+      {"local_port": 51679, "proto": "tcp", "remote_host": "203.0.113.7", "remote_port": 443, "state": "ESTABLISHED", "pid": 93386, "process": "cmux", "rx": 13572, "tx": 3015},
+      {"local_port": 60982, "proto": "udp", "remote_host": "203.0.113.11", "remote_port": 443, "state": "", "pid": 23081, "process": "Brave Browser He", "rx": 6528, "tx": 2736}
+    ]
+  },
+
+  "proc_net": {
+    "files": {"tcp": "proc_net_tcp", "tcp6": "proc_net_tcp6", "udp": "proc_net_udp"},
+    "listen_count": {"tcp": 7, "udp": 3},
+    "connection_count": {"tcp": 1, "udp": 1},
+    "listen": [
+      {"port": 22,   "proto": "tcp", "reach": "all",     "uids": [0],    "inodes": [18213, 18215]},
+      {"port": 5432, "proto": "tcp", "reach": "local",   "uids": [114],  "inodes": [20311, 20312]},
+      {"port": 6379, "proto": "tcp", "reach": "all",     "uids": [999],  "inodes": [30111]},
+      {"port": 53,   "proto": "tcp", "reach": "local",   "uids": [101],  "inodes": [17001]},
+      {"port": 8080, "proto": "tcp", "reach": "all",     "uids": [0],    "inodes": [50001]},
+      {"port": 3000, "proto": "tcp", "reach": "local",   "uids": [1000], "inodes": [50002]},
+      {"port": 8081, "proto": "tcp", "reach": "network", "uids": [1000], "inodes": [50003], "host": "fe80::5054:ff:fe1d:adb6"},
+      {"port": 53,   "proto": "udp", "reach": "local",   "uids": [101],  "inodes": [17000]},
+      {"port": 5353, "proto": "udp", "reach": "all",     "uids": [107],  "inodes": [19000]},
+      {"port": 51820,"proto": "udp", "reach": "all",     "uids": [0],    "inodes": [19500]}
+    ],
+    "connections": [
+      {"local_port": 22,    "proto": "tcp", "local_host": "10.0.2.15", "remote_host": "192.168.1.100", "remote_port": 54321, "state": "ESTABLISHED"},
+      {"local_port": 41394, "proto": "udp", "local_host": "10.0.2.15", "remote_host": "8.8.8.8",       "remote_port": 53,    "state": "ESTABLISHED"}
+    ]
+  },
+
+  "containers": {
+    "docker_file": "docker_ps.jsonl",
+    "podman_file": "podman_ps.json",
+    "published": [
+      {"runtime": "docker", "name": "db",      "image": "postgres:16",        "host_ip": "0.0.0.0",   "host_port": 5433,  "container_port": 5432, "proto": "tcp"},
+      {"runtime": "docker", "name": "db",      "image": "postgres:16",        "host_ip": "::",        "host_port": 5433,  "container_port": 5432, "proto": "tcp"},
+      {"runtime": "docker", "name": "cache",   "image": "redis:7-alpine",     "host_ip": "127.0.0.1", "host_port": 6380,  "container_port": 6379, "proto": "tcp"},
+      {"runtime": "docker", "name": "grafana", "image": "grafana/grafana:11", "host_ip": "0.0.0.0",   "host_port": 3000,  "container_port": 3000, "proto": "tcp"},
+      {"runtime": "docker", "name": "grafana", "image": "grafana/grafana:11", "host_ip": "::",        "host_port": 3000,  "container_port": 3000, "proto": "tcp"},
+      {"runtime": "docker", "name": "minio",   "image": "minio/minio",        "host_ip": "0.0.0.0",   "host_port": 9000,  "container_port": 9000, "proto": "tcp"},
+      {"runtime": "docker", "name": "minio",   "image": "minio/minio",        "host_ip": "0.0.0.0",   "host_port": 9001,  "container_port": 9001, "proto": "tcp"},
+      {"runtime": "docker", "name": "dns",     "image": "coredns/coredns",    "host_ip": "0.0.0.0",   "host_port": 1053,  "container_port": 53,   "proto": "udp"},
+      {"runtime": "podman", "name": "web",     "image": "docker.io/library/nginx:latest", "host_ip": "0.0.0.0", "host_port": 8081, "container_port": 80, "proto": "tcp"},
+      {"runtime": "podman", "name": "api",     "image": "localhost/api:dev",  "host_ip": "127.0.0.1", "host_port": 18000, "container_port": 8000, "proto": "tcp"},
+      {"runtime": "podman", "name": "api",     "image": "localhost/api:dev",  "host_ip": "127.0.0.1", "host_port": 18001, "container_port": 8001, "proto": "tcp"}
+    ],
+    "merge": {
+      "_doc": "Docker fixture merged with these sockets. Expected: one entry per [port, proto, kind].",
+      "sockets": [
+        {"proto": "tcp", "host": "*",         "port": 5433, "pid": 777, "process": "com.docker.backend"},
+        {"proto": "tcp", "host": "127.0.0.1", "port": 3000, "pid": 888, "process": "node"}
+      ],
+      "entries": [
+        {"port": 5433, "proto": "tcp", "kind": "listen",    "container": "db (postgres:16)",          "reach": "all"},
+        {"port": 3000, "proto": "tcp", "kind": "listen",    "container": null,                        "reach": "local"},
+        {"port": 3000, "proto": "tcp", "kind": "published", "container": "grafana (grafana/grafana:11)", "reach": "all"},
+        {"port": 6380, "proto": "tcp", "kind": "published", "container": "cache (redis:7-alpine)",    "reach": "local"},
+        {"port": 9000, "proto": "tcp", "kind": "published", "container": "minio (minio/minio)",       "reach": "all"},
+        {"port": 9001, "proto": "tcp", "kind": "published", "container": "minio (minio/minio)",       "reach": "all"},
+        {"port": 1053, "proto": "udp", "kind": "published", "container": "dns (coredns/coredns)",     "reach": "all"}
+      ]
+    }
+  }
+}
