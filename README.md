@@ -25,6 +25,8 @@ Real-time port monitor for macOS, plus a terminal version for Linux servers over
 
 ## Quick start
 ```bash
+git clone https://github.com/redveil-industry/berth.git && cd berth
+
 # macOS app
 make app && open build/Build/Products/Release/Berth.app
 
